@@ -2,7 +2,8 @@
 # Pass with:  nextflow run . -profile docker -params-file params.yaml
 
 # ---- Input ----------------------------------------------------------------
-# Path to the sample manifest (columns: patient_id,barcode,run_name,bam_path)
+# Path to the sample manifest (columns: id,barcode,run,bam_path;
+# patient_id or sample_id is also accepted for id, run_name for run; ids must be unique)
 # Default (nextflow.config): <launch dir>/metadata/sample-manifest.csv
 # Uncomment only to override, and use an ABSOLUTE path.
 # manifest: "/abs/path/to/sample-manifest.csv"
@@ -26,12 +27,18 @@ merge_barcode_bams: false
 
 # ---- Output ---------------------------------------------------------------
 outdir: "results"
-publish_mode: "copy"        # copy | symlink | link | move
+publish_mode: "copy"        # copy | symlink | link  ('move' is not supported: later steps and -resume still read the outputs)
 
 # ---- Filtering (NanoFilt) -------------------------------------------------
 min_len: 800
 max_len: 2200
 qscore: 15
+
+# A sample left with fewer than min_reads reads after NanoFilt is flagged FAIL
+# (log warning, results/QC/filter_status.tsv, MultiQC report) and excluded from
+# all further steps: NanoPlot on filtered reads, vsearch orient, QIIME 2 manifest.
+# 1 = drop only samples with no reads at all. Whole number >= 1.
+min_reads: 1
 
 # ---- Resources ------------------------------------------------------------
 threads: 12                 # cpus for MultiQC and the QIIME 2 manifest step

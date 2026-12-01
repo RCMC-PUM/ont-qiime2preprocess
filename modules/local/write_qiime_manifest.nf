@@ -10,20 +10,23 @@ process WRITE_QIIME_MANIFEST {
     container 'staphb/samtools:1.22.1'   // just needs a shell + coreutils
     conda "${projectDir}/env/ont_env.yaml"
 
-    publishDir { "${params.outdir}" }, mode: params.publish_mode
+    // overwrite: with resume, a cached task would otherwise leave an older manifest
+    // in place (e.g. after changing min_reads back to an earlier value)
+    publishDir { "${params.outdir}" }, mode: params.publish_mode, overwrite: true
 
     input:
-    path(rows)
+    path(rows)          // [] when no sample passed filtering -> header-only manifest
 
     output:
     path("qiime2-manifest.tsv")
 
     script:
+    def add_rows = rows ? "cat ${rows}" : ':'
     """
     set -euo pipefail
     {
         printf 'sample-id\\tabsolute-filepath\\n'
-        cat ${rows}
+        ${add_rows}
     } > qiime2-manifest.tsv
     """
 }

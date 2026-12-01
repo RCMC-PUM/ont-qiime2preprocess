@@ -20,7 +20,8 @@ process SAMTOOLS_FASTQ {
     nbam=\$(ls -1 *.bam 2>/dev/null | wc -l)
     if [ "\$nbam" -gt 1 ]; then
         # multiple chunks for this barcode -> concatenate at BAM level, then stream to FASTQ
-        samtools cat -@ ${task.cpus} *.bam \\
+        # (samtools cat has no -@ threads option; it would abort the task)
+        samtools cat *.bam \\
             | samtools fastq -@ ${task.cpus} - > ${meta.id}_${meta.barcode}.fastq
     else
         samtools fastq -@ ${task.cpus} *.bam > ${meta.id}_${meta.barcode}.fastq
